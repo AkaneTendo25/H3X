@@ -1,0 +1,47 @@
+# Source-distribution contents. The wheel installs only the h3x package.
+
+include LICENSE
+include README.md
+include CHANGELOG.md
+include THIRD_PARTY.md
+include pyproject.toml
+include MANIFEST.in
+
+# Local release gates and synthetic test sources are sdist-only.
+include tools/ci_cpu.py tools/check_dist.py
+include tests/*.py
+
+# Tracked example configurations referenced by the README.
+include manifests/*.example.toml
+
+# Local data and build products are excluded.
+prune .private
+prune .github
+prune .venv
+prune venv
+prune build
+prune dist
+prune runs
+prune outputs
+prune checkpoints
+prune artifacts
+prune cache
+prune data
+prune __pycache__
+prune .pytest_cache
+prune .mypy_cache
+prune .ruff_cache
+prune src/h3x.egg-info
+exclude .coverage
+exclude .env
+exclude .env.*
+
+global-exclude *.py[cod]
+global-exclude *.safetensors
+global-exclude *.safetensors.index.json
+global-exclude *.ckpt
+global-exclude *.npz *.npy
+global-exclude *.pt *.pth *.bin *.onnx *.gguf
+global-exclude *.log
+global-exclude .DS_Store
+global-exclude Thumbs.db

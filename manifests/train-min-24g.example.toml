@@ -1,0 +1,23 @@
+# Minimal 1-step smoke config for a single GPU.
+# Relative paths resolve from this file. Update paths before running.
+checkpoint_path = "../weights/minimax_h3_fl2va_bf16.safetensors"
+manifest_path = "dataset.example.toml"
+output_dir = "../runs/min-24g"
+
+rank = 4
+alpha = 4.0
+epochs = 1
+max_steps = 1
+accumulation_steps = 1
+seed = 0
+shuffle = false
+learning_rate = 0.0001
+optimizer = "adamw"
+model_extra_keys = ["text_tags"]
+
+device = "gpu:0"
+online_convrot = true          # quantize dense BF16 blocks on the fly (omit for prequantized INT8)
+resident_blocks = 0
+checkpoint_to_host = true
+save_every = 1
+export_every = 1

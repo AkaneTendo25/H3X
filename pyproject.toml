@@ -1,0 +1,61 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "h3x"
+version = "0.1.0"
+description = "Single-GPU JAX LoRA trainer for MiniMax H3 FL2VA"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE", "THIRD_PARTY.md"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "jax>=0.4.30",
+    "numpy>=1.26",
+    "ml_dtypes>=0.4",
+    "safetensors>=0.4.3",
+]
+
+[project.optional-dependencies]
+media = [
+    "av==14.0.1",
+    "opencv-python-headless",
+    "Pillow",
+    "tokenizers",
+]
+cuda = [
+    "jax[cuda12]>=0.4.30; sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
+test = [
+    "pytest>=8.0",
+]
+
+[project.scripts]
+h3x = "h3x.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["h3x*"]
+
+[tool.setuptools.package-data]
+"h3x.ops" = ["cublaslt_f32.cc", "flash_split.cc", "time_silu.cu"]
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+addopts = "-ra"

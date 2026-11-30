@@ -1,0 +1,46 @@
+# Python bytecode and build products
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+build/
+dist/
+
+# Local environments and credentials
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+
+# Local tooling and editor state
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local data, model weights, training runs, and checkpoints
+/.private/
+/cache/
+/data/
+/runs/
+/outputs/
+/checkpoints/
+/artifacts/
+/weights/
+/clips/
+*.safetensors
+*.safetensors.index.json
+*.ckpt
+*.npz
+*.log
+
+# Machine-specific copies of the tracked example manifests
+/manifests/*.local.toml
+
+# Keep tracked documentation despite local global ignore rules.

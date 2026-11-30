@@ -1,0 +1,24 @@
+# Starting point for a multi-step single-GPU LoRA run.
+# Point manifest_path at your dataset manifest (e.g. ../cache/dataset.json).
+checkpoint_path = "../weights/minimax_h3_fl2va_bf16.safetensors"
+manifest_path = "dataset.example.toml"
+output_dir = "../runs/representative-24g"
+
+rank = 16
+alpha = 16.0
+epochs = 24
+max_steps = 24
+accumulation_steps = 4
+seed = 0
+shuffle = true
+learning_rate = 0.0001
+optimizer = "adamw8bit"
+model_extra_keys = ["text_tags"]
+
+device = "gpu:0"
+online_convrot = true          # quantize dense BF16 blocks on the fly (omit for prequantized INT8)
+resident_blocks = 0
+checkpoint_to_host = true
+layerwise_accumulation = true
+save_every = 1
+export_every = 5

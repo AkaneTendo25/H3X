@@ -1,0 +1,97 @@
+name: CPU
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cpu-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  JAX_PLATFORMS: cpu
+  CUDA_VISIBLE_DEVICES: ""
+  HF_HUB_OFFLINE: "1"
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  test:
+    name: CPU tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install h3x and test dependencies
+        run: python -m pip install ".[media,test]"
+      - name: Run standalone CPU tests
+        run: python tools/ci_cpu.py standalone --workdir "$RUNNER_TEMP/cpu-tests"
+      - name: Upload CPU test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cpu-tests-${{ matrix.python-version }}
+          path: |
+            ${{ runner.temp }}/cpu-tests/junit/standalone.xml
+            ${{ runner.temp }}/cpu-tests/standalone.exit-code
+
+  package:
+    name: Build and smoke-test wheel and sdist
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install build tooling and CPU JAX
+        run: python -m pip install --upgrade pip build "setuptools>=77" jax
+      - name: Build and verify distributions
+        run: python tools/ci_cpu.py dist --workdir "$RUNNER_TEMP/cpu-package"
+      - name: Stage dependencies for offline consumer installs
+        run: |
+          dist="$RUNNER_TEMP/cpu-package/dist"
+          wheelhouse="$RUNNER_TEMP/cpu-package/wheelhouse"
+          wheels=("$dist"/*.whl)
+          # Resolve dependencies from the local wheel's metadata, not a published h3x.
+          python -m pip download --only-binary=:all: --dest "$wheelhouse" "setuptools>=77" "${wheels[0]}"
+          rm -f -- "$wheelhouse/${wheels[0]##*/}"
+      - name: Install and smoke-test each local distribution in a clean venv
+        run: |
+          dist="$RUNNER_TEMP/cpu-package/dist"
+          wheelhouse="$RUNNER_TEMP/cpu-package/wheelhouse"
+          unset PYTHONPATH PYTHONHOME
+          cd "$(mktemp -d "$RUNNER_TEMP/h3x-consumer.XXXXXX")"
+          for artifact in "$dist"/*.whl "$dist"/*.tar.gz; do
+            venv="$PWD/${artifact##*/}.venv"
+            python -m venv "$venv"
+            "$venv/bin/python" -m pip install --no-index --find-links "$wheelhouse" --no-cache-dir "$artifact"
+            "$venv/bin/python" -m pip check
+            "$venv/bin/python" -I -c 'import sys; from pathlib import Path; import jax, h3x, h3x.cli, h3x.train.trainer; assert Path(h3x.__file__).resolve().is_relative_to(Path(sys.prefix).resolve()); assert jax.default_backend() == "cpu"'
+            "$venv/bin/h3x" --help
+          done
+      - name: Upload distributions
+        uses: actions/upload-artifact@v4
+        with:
+          name: h3x-dist
+          path: |
+            ${{ runner.temp }}/cpu-package/dist/*.whl
+            ${{ runner.temp }}/cpu-package/dist/*.tar.gz
+          if-no-files-found: error

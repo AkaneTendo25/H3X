@@ -1,0 +1,12 @@
+# Example dataset manifest for h3x train (h3x cache generates an equivalent dataset.json).
+# Replace root and sample paths with the files produced by your cache run.
+format = "h3jax-cache-manifest"
+version = 1
+root = "../cache"
+
+[[samples]]
+id = "clip-0001"
+latent = "latents/clip_0001_0256x0256_mmh3.safetensors"
+text = "text/clip_0001_mmh3_te.safetensors"
+# Omit audio when the video latent file already bundles target audio latents.
+# audio = "audio/clip_0001_audioHASH_mmh3.safetensors"
